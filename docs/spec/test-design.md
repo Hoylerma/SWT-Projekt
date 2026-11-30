@@ -149,3 +149,26 @@ Sequenzen mit ungültigem Übergang (Assert: Zustand unverändert und spezifizie
 | TS-5 | SAVED (1 Zutat) | remove_ingredient | SAVED | Meldung "mindestens eine Zutat", nichts geändert | FR-05 |
 | TS-6 | DELETED | view_recipe | DELETED | "Rezept nicht gefunden" | FR-14, UC-02 2a |
 | TS-7 | INGREDIENT_ADDED (Mehl) | add_ingredient ("mehl") | INGREDIENT_ADDED | Meldung zur doppelten Zutat | FR-02, FR-14 |
+
+
+# Exercise 7.3 (5 Points): Reflection - Test Design Technique Comparison
+
+## Ergänzung der Techniken
+
+**ECP/BVA** eignet sich für einzelne Eingabefelder mit festen Grenzen. Bei uns sind das der Zutatenname (Längenbegrenzung nach FR-02, EC-1 bis EC-3) und die Menge (Obergrenze nach FR-02, EC-5 bis EC-8). Pro Klasse genügt ein Testwert, die Grenzwerte werden zusätzlich einzeln geprüft. Jede Klasse lässt sich direkt auf FR-02 und FR-14 zurückführen.
+
+**Die Entscheidungstabelle** eignet sich, wenn das Ergebnis von der Kombination mehrerer Bedingungen abhängt. Bei uns entscheiden die Gültigkeit von Name, Menge und Einheit gemeinsam, ob eine Zutatenzeile angenommen wird (FR-02, FR-14).
+
+**Der Zustandsautomat** eignet sich für Regeln, die vom bisherigen Verlauf abhängen. Bei uns darf ein Rezept ohne 
+Zutat nicht gespeichert werden (FR-01, TS-4), und die letzte Zutat eines gespeicherten Rezepts darf nicht entfernt werden (FR-05, TS-5). Nach dem Löschen muss jedes Ereignis mit "Rezept nicht gefunden" abgelehnt werden (FR-14, TS-6). Diese Regeln hängen vom Zustand des Rezepts ab und sind mit ECP nicht sichtbar.
+
+## Lücken
+
+Zwei Bereiche werden von den Techniken nur schlecht abgedeckt:
+
+- **Sortierung und Abdeckung der Suche (FR-08, FR-09, FR-10):** Hier kommt es auf Berechnung und Reihenfolge an. Sinnvoll wären eine eigene Entscheidungstabelle für die Sortierkriterien oder eigenschaftsbasierte Tests (die Ergebnisliste ist immer korrekt sortiert).
+- **Kalender-Dienst (FR-11, FR-12, FR-13, NFR-02):** Timeout nach 2 Sekunden, ungültige Antwort, Zwischenspeicher von 24 Stunden. Dafür wären Fehlerinjektion mit einem Mock und Contract-Tests geeignet. Eine Entscheidungstabelle aus "Dienst erreichbar", "Antwort gültig" und "Zwischenspeicher gültig" wäre sinnvoller als die Tabelle für die Zutatenzeile.
+
+## Aufwand und Nutzen
+
+Im Verhältnis zum Aufwand brachte der Zustandsautomat den größten Nutzen. Er macht Regeln sichtbar, die ECP allein nicht findet: die Mindestzahl von einer Zutat in zwei verschiedenen Zuständen (FR-01 beim Anlegen, FR-05 beim Ändern) und das Verhalten nach dem Löschen (FR-14). ECP/BVA war am günstigsten, weil jede Klasse direkt auf FR-02 oder FR-14 zeigt. Die Entscheidungstabelle brachte am wenigsten: Nur wenn alle drei Bedingungen gültig sind, wird gespeichert, die anderen sieben Regeln führen zur selben Ablehnung. Sie hat die Aussage von ECP also nur bestätigt, aber keine neue Regel gezeigt.
