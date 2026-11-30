@@ -21,3 +21,35 @@ line-length = 100
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
+
+# Lab 7.5: Architekturregeln (NFR-05), geprüft von tests/architecture/test_schichten.py
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Abhängigkeiten zeigen nur nach unten"
+type = "layers"
+layers = [
+    "app.main",
+    "app.api",
+    "app.rezept_service",
+    "app.repository | app.database",
+    "app.models",
+]
+
+[[tool.importlinter.contracts]]
+name = "Präsentation greift nicht direkt auf den Datenzugriff zu"
+type = "forbidden"
+source_modules = ["app.api"]
+forbidden_modules = ["app.repository", "app.database", "sqlalchemy"]
+# erlaubt bleibt der Weg ueber die Geschäftslogik (api -> rezept_service -> repository)
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Geschäftslogik kennt weder Web-Framework noch Datenbankverbindung"
+type = "forbidden"
+source_modules = ["app.rezept_service"]
+forbidden_modules = ["app.api", "app.database", "fastapi", "sqlalchemy"]
+# app.models nutzt SQLAlchemy, deshalb zählen nur direkte Importe
+allow_indirect_imports = true

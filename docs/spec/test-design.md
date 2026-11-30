@@ -103,7 +103,7 @@ stateDiagram-v2
 | 34    | SAVED               | delete_recipe                     | DELETED             | Rezept und alle Zutatenzeilen gelöscht (FR-06)                                      |
 | 35–42 | DELETED             | jedes der 8 Ereignisse            | – (invalid)         | "Rezept nicht gefunden", nichts geändert (FR-14, UC-02 2a)                          |
 
-KI Nuztung: Claude Opus 5.5 für Tablle ausformulieren und prüfen dass nichts vergessen wurde ausm diagramm
+KI Nutzung: Claude Opus 5.5 für Tablle ausformulieren und prüfen dass nichts vergessen wurde aus dem Diagramm
 
 
 
@@ -172,3 +172,23 @@ Zwei Bereiche werden von den Techniken nur schlecht abgedeckt:
 ## Aufwand und Nutzen
 
 Im Verhältnis zum Aufwand brachte der Zustandsautomat den größten Nutzen. Er macht Regeln sichtbar, die ECP allein nicht findet: die Mindestzahl von einer Zutat in zwei verschiedenen Zuständen (FR-01 beim Anlegen, FR-05 beim Ändern) und das Verhalten nach dem Löschen (FR-14). ECP/BVA war am günstigsten, weil jede Klasse direkt auf FR-02 oder FR-14 zeigt. Die Entscheidungstabelle brachte am wenigsten: Nur wenn alle drei Bedingungen gültig sind, wird gespeichert, die anderen sieben Regeln führen zur selben Ablehnung. Sie hat die Aussage von ECP also nur bestätigt, aber keine neue Regel gezeigt.
+
+# Exercise 7.5 (10 Points): Architektur-Konformitätstest
+
+**Werkzeug:** [import-linter](https://import-linter.readthedocs.io/). Die Regeln stehen in [backend/pyproject.toml](../../backend/pyproject.toml) (`[tool.importlinter]`), der Test in [backend/tests/architecture/test_schichten.py](../../backend/tests/architecture/test_schichten.py). Er läuft mit `pytest` und `python run_tests.py` automatisch mit.
+
+| Schicht (NFR-05) | Module |
+|---|---|
+| Präsentation | `app.api` |
+| Geschäftslogik | `app.rezept_service` |
+| Datenzugriff | `app.repository`, `app.database` |
+| Domänenmodell (darunter) | `app.models` |
+
+Geprüfte Regeln:
+1. Abhängigkeiten zeigen nur nach unten: `main` → `api` → `rezept_service` → `repository` / `database` → `models`.
+2. Die Präsentationsschicht importiert den Datenzugriff und SQLAlchemy nicht direkt (NFR-05). Der Weg über die Geschäftslogik ist erlaubt.
+3. Die Geschäftslogik importiert weder FastAPI noch SQLAlchemy noch die Datenbankverbindung direkt.
+
+`app.main` ist der Startpunkt, der die Schichten zusammensetzt (Tabellen anlegen, Router einbinden), und darf deshalb auf die Datenbank zugreifen. In `app.api` liegt bisher nur der Health-Endpunkt. Neue Module müssen in die Schichtenliste aufgenommen werden.
+
+KI Nutzung(Lab 7.5): Claude Sonnet 5.5 für die Erstellung der Architekturregeln in pyproject.toml und Ergänzung von Lab 7.5 in setup.md
