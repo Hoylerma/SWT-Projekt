@@ -39,9 +39,10 @@ pip install -r requirements-dev.txt
 
 python run_tests.py   # komplette Suite: Unit-, Smoke- und BDD-Tests
 
-pytest                # Unit- und Smoke-Tests (Lab 4)
+pytest                # Unit-, Smoke- und Architektur-Tests
 pytest tests/unit     # nur die Unit-Tests der Entitäten (ohne Datenbank)
 pytest tests/smoke    # nur die Smoke-Tests (health check)
+pytest tests/architecture  # nur der Architektur-Konformitätstest (Lab 7.5)
 behave tests/features # nur die BDD-Akzeptanztests (Lab 5)
 ```
 
@@ -61,7 +62,7 @@ pylint app tests run_tests.py   # Linter mit Note 0–10 (ca. 30 s)
 
 Beide Befehle beenden sich mit einem Exit-Code ungleich 0, wenn sie etwas finden (Pylint bei Befunden, `ruff format --check` bei abweichender Formatierung). Darauf baut später die CI in Lab 9 auf.
 
-Erwarteter Stand: `20 files already formatted` und `Your code has been rated at 10.00/10`. Begründung, Ergebnisse und Bewertung: [spec/static-analysis.md](spec/static-analysis.md).
+Erwarteter Stand: `23 files already formatted` und `Your code has been rated at 10.00/10`. Begründung, Ergebnisse und Bewertung: [spec/static-analysis.md](spec/static-analysis.md).
 
 ## Frontend starten
 
@@ -78,9 +79,11 @@ Das Frontend ist in Lab 4 nur ein Skelett mit Routing: Startseite (`/`), Rezepte
 
 ```
 backend/
-  app/            Anwendung (config, database, models, main)
+  app/            Anwendung (main, Geschäftslogik, Datenzugriff, Modelle)
+  app/api/        Präsentationsschicht (HTTP-Endpunkte)
   tests/unit/     Unit-Tests der Entitäten, ohne Datenbank
   tests/smoke/    Smoke-Tests (health check)
+  tests/architecture/  Architektur-Konformitätstest (Schichtenregeln)
 frontend/         Web-Oberfläche (Vite, React, React Router)
 docs/             Dokumentation (spec/ mit Anforderungen, Datenmodell usw.)
 docker-compose.yml

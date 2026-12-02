@@ -6,3 +6,5 @@ behave>=1.2
 # Lab 6.3: statische Analyse
 pylint>=4.1
 ruff>=0.17
+# Lab 7.5: Architektur-Konformitätstest
+import-linter>=2.5
