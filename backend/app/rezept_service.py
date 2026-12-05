@@ -127,6 +127,8 @@ class RezeptService:
     def _pruefe_zutat(z: ZutatEingabe):
         if not (z.name or "").strip():
             raise EingabeFehler("Zutatenname ist ein Pflichtfeld")
+        if len(z.name.strip()) > 60:
+            raise EingabeFehler("Zutatenname darf höchstens 60 Zeichen lang sein")
         if z.menge is None or z.menge <= 0:
             raise EingabeFehler("Menge muss größer als 0 sein")
         if z.menge > 99999:
