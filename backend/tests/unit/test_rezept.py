@@ -9,8 +9,8 @@ def test_gueltiges_rezept_hat_die_gesetzten_werte():
     assert r.portionen == 2
 
 
-@pytest.mark.parametrize("name", [None, "", "   "])
-def test_fehlender_name_wird_abgelehnt(name):
+@pytest.mark.parametrize("name", [None, "", "   ", "P" * 101])
+def test_invalider_name_wird_abgelehnt(name):
     with pytest.raises(ValueError):
         Rezept(name=name, portionen=2)
 
