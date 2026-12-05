@@ -23,3 +23,9 @@ def test_bei_ungueltiger_eingabe_wird_nichts_gespeichert():
     with pytest.raises(EingabeFehler):
         s.rezept_anlegen(RezeptEingabe("Pasta", 2, None, zutaten))
     assert not s.rezepte_auflisten()
+
+def anlegen(name="Pasta", portionen=2, saison=None, zutaten=None):
+    if zutaten is None:
+        zutaten = [ZutatEingabe("Nudeln", 500, "g")]
+    s = RezeptService(InMemoryRezeptRepository(), KalenderDienstStub())
+    return s.rezept_anlegen(RezeptEingabe(name, portionen, saison, zutaten))
