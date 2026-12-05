@@ -39,6 +39,6 @@ Are invalid inputs and edge cases explicitly handled in the tests?
 
 
 added tests:
-test_rezept
-test_zutatenzeile
-test_
+test_rezept from line 44 
+test_zutatenzeile from line 30
+test_kalenderdienst_stubs has the tests regarding the calendar/seasons feature and a test regarding the stubs
