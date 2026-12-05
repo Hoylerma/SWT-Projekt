@@ -41,13 +41,6 @@ def test_spaeter_geleerter_name_wird_abgelehnt():
         r.name = "  "
 
 
-def anlegen(name="Pasta", portionen=2, saison=None, zutaten=None):
-    if zutaten is None:
-        zutaten = [ZutatEingabe("Nudeln", 500, "g")]
-    s = RezeptService(InMemoryRezeptRepository(), KalenderDienstStub())
-    return s.rezept_anlegen(RezeptEingabe(name, portionen, saison, zutaten))
-
-
 @pytest.mark.parametrize("portionen", [1, 20])
 def test_portionen_an_den_grenzen_werden_angenommen(portionen):
     r = anlegen(portionen=portionen)
