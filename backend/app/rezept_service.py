@@ -11,8 +11,9 @@ from datetime import UTC, date, datetime, timedelta
 from fractions import Fraction
 
 from app.kalender import KalenderDienst, KalenderDienstFehler, saison_aus_datum
-from app.models import GespeicherteSaison, Rezept
+from app.models import GespeicherteSaison, Rezept, Zutatenzeile
 from app.repository import RezeptRepository, SaisonCacheRepository
+
 
 GANZJAEHRIG = "ganzjährig"
 SAISONS = ("Frühling", "Sommer", "Herbst", "Winter", GANZJAEHRIG)
@@ -37,6 +38,8 @@ def _jetzt_utc() -> datetime:
 class EingabeFehler(ValueError):
     """Ungültige Eingabe (FR-14). Die Nachricht ist für Nutzer lesbar."""
 
+class KalenderNichtVerfuegbar(RuntimeError):
+    """Der Kalender-Dienst antwortet nicht oder ungültig (FR-13). Die API übersetzt das in 503."""
 
 class RezeptNichtGefunden(LookupError):
     def __init__(self):
@@ -168,6 +171,31 @@ class RezeptService:
             raise RezeptNichtGefunden()
         return rezept
 
+
+    # ----- Lab 8.4: Zutaten ergänzen, auflisten, Rezept löschen (FR-02, FR-04, FR-06)
+
+    def zutat_hinzufuegen(self, rezept_id: int, eingabe: ZutatEingabe) -> Zutatenzeile:
+        rezept = self.rezept_oeffnen(rezept_id)  # RezeptNichtGefunden, wenn es fehlt
+        self._pruefe_zutat(eingabe)
+        if any(_schluessel(z.name) == _schluessel(eingabe.name) for z in rezept.zutaten):
+            raise EingabeFehler(f"Die Zutat {eingabe.name.strip()} kommt bereits vor")
+        zeile = self._repository.zutat_hinzufuegen(
+            rezept_id,
+            Zutatenzeile(name=eingabe.name.strip(), menge=eingabe.menge, einheit=eingabe.einheit),
+        )
+        if zeile is None:
+            raise RezeptNichtGefunden()
+        return zeile
+
+    def zutaten_auflisten(self, rezept_id: int) -> list[Zutatenzeile]:
+        self.rezept_oeffnen(rezept_id)  # RezeptNichtGefunden, wenn es fehlt
+        return self._repository.zutaten_von(rezept_id)
+
+    def rezept_loeschen(self, rezept_id: int) -> None:
+        if not self._repository.loeschen(rezept_id):
+            raise RezeptNichtGefunden()
+
+        
     # ----- UC-01 Rezepte finden (FR-08 bis FR-10, FR-13) -----
 
     def rezepte_suchen(self, auswahl: list[str]) -> Suchergebnis:
@@ -190,6 +218,7 @@ class RezeptService:
         hinweis = HINWEIS_OHNE_SAISON if aktuelle_saison is None else None
         return Suchergebnis(treffer=tuple(treffer), hinweis=hinweis)
 
+    
     @staticmethod
     def _bewerte(rezept: Rezept, gewaehlt: set[str]) -> Treffer | None:
         fehlende = tuple(z.name for z in rezept.zutaten if _schluessel(z.name) not in gewaehlt)
@@ -198,6 +227,30 @@ class RezeptService:
         if abgedeckt == 0:
             return None  # FR-08: nur Abdeckung > 0
         return Treffer(rezept, abgedeckt, gesamt, fehlende)
+
+    def saison_ermitteln(self) -> str:
+        """FR-11, FR-12: aktuelle Saison, bevorzugt aus dem Zwischenspeicher (jünger als 24 h).
+
+        Sonst wird der Kalender-Dienst gefragt und das Ergebnis zwischengespeichert.
+        Bei Timeout, Fehler oder ungültigem Datum wird nichts gespeichert und
+        KalenderNichtVerfuegbar ausgelöst.
+        """
+        jetzt = self._uhr()
+
+        if self._saison_cache is not None:
+            gespeichert = self._saison_cache.lesen()
+            if gespeichert is not None and jetzt - gespeichert.abgerufen_am < SAISON_CACHE_DAUER:
+                return gespeichert.saison
+
+        try:
+            datum = date.fromisoformat(self._kalender.aktuelles_datum())
+        except KALENDER_FEHLER as fehler:
+            raise KalenderNichtVerfuegbar("Kalender-Dienst ist nicht verfügbar") from fehler
+
+        saison = saison_aus_datum(datum)
+        if self._saison_cache is not None:
+            self._saison_cache.speichern(GespeicherteSaison(saison=saison, abgerufen_am=jetzt))
+        return saison
 
     def _aktuelle_saison(self) -> str | None:
         """FR-11 bis FR-13 ("Saison ermitteln").
