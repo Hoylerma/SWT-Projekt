@@ -1,15 +1,18 @@
 """Anwendungsschicht (Use Cases) für Rezepte: anlegen, auflisten, öffnen, suchen.
 Bekommt Repository und Kalender-Dienst über ihre Schnittstellen im Konstruktor.
 Lab 5: Fake + Stub aus den Tests. Lab 8: echtes Repository + Mock bzw. echter Dienst.
-KI GENERIERT CLaude Opus 5.5"""
+KI GENERIERT CLaude Opus 5.5
+Lab 8: Zwischenspeicher für die Saison (FR-12) und robustere Fehlerbehandlung (FR-13),
+KI-generiert mit Claude Opus 5.5 (Anthropic)."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from fractions import Fraction
 
 from app.kalender import KalenderDienst, KalenderDienstFehler, saison_aus_datum
-from app.models import Rezept
-from app.repository import RezeptRepository
+from app.models import GespeicherteSaison, Rezept
+from app.repository import RezeptRepository, SaisonCacheRepository
 
 GANZJAEHRIG = "ganzjährig"
 SAISONS = ("Frühling", "Sommer", "Herbst", "Winter", GANZJAEHRIG)
@@ -19,6 +22,16 @@ MELDUNG_KEINE_TREFFER = "Keine passenden Rezepte gefunden"
 MELDUNG_LEERE_AUSWAHL = "Bitte mindestens eine Zutat auswählen"
 MELDUNG_NICHT_GEFUNDEN = "Rezept nicht gefunden"
 HINWEIS_OHNE_SAISON = "Saisonale Sortierung ist gerade nicht verfügbar"
+
+SAISON_CACHE_DAUER = timedelta(hours=24)  # FR-12
+
+# FR-13: alles, was bei Timeout, Fehler oder ungültiger Antwort auftreten kann.
+# OSError deckt TimeoutError und ConnectionError eines echten Clients ab.
+KALENDER_FEHLER = (KalenderDienstFehler, OSError, ValueError, TypeError)
+
+
+def _jetzt_utc() -> datetime:
+    return datetime.now(UTC)
 
 
 class EingabeFehler(ValueError):
@@ -86,9 +99,17 @@ def _schluessel(text: str) -> str:
 
 
 class RezeptService:
-    def __init__(self, repository: RezeptRepository, kalender: KalenderDienst):
+    def __init__(
+        self,
+        repository: RezeptRepository,
+        kalender: KalenderDienst,
+        saison_cache: SaisonCacheRepository | None = None,
+        uhr: Callable[[], datetime] = _jetzt_utc,
+    ):
         self._repository = repository
         self._kalender = kalender
+        self._saison_cache = saison_cache  # None = ohne Zwischenspeicher (z. B. ältere Tests)
+        self._uhr = uhr  # austauschbar, damit Tests eine feste Zeit vorgeben können
 
     # ----- UC-03 Rezept anlegen (FR-01, FR-02, FR-14) -----
 
@@ -179,11 +200,29 @@ class RezeptService:
         return Treffer(rezept, abgedeckt, gesamt, fehlende)
 
     def _aktuelle_saison(self) -> str | None:
-        """FR-13: Bei Timeout, Fehler oder ungültigem Datum → None, Suche läuft weiter."""
+        """FR-11 bis FR-13 ("Saison ermitteln").
+
+        1. Gültige zwischengespeicherte Saison (jünger als 24 h) → verwenden, kein Dienstaufruf.
+        2. Sonst Kalender-Dienst fragen, Saison ableiten und zwischenspeichern.
+        3. Timeout, Fehler oder ungültiges Datum → None, nichts wird gespeichert,
+           die Suche läuft ohne Saison-Bevorzugung weiter.
+        """
+        jetzt = self._uhr()
+
+        if self._saison_cache is not None:
+            gespeichert = self._saison_cache.lesen()
+            if gespeichert is not None and jetzt - gespeichert.abgerufen_am < SAISON_CACHE_DAUER:
+                return gespeichert.saison
+
         try:
-            return saison_aus_datum(date.fromisoformat(self._kalender.aktuelles_datum()))
-        except (KalenderDienstFehler, ValueError, TypeError):
-            return None
+            datum = date.fromisoformat(self._kalender.aktuelles_datum())
+        except KALENDER_FEHLER:
+            return None  # FR-13: kein Abbruch, kein Speichern
+
+        saison = saison_aus_datum(datum)
+        if self._saison_cache is not None:
+            self._saison_cache.speichern(GespeicherteSaison(saison=saison, abgerufen_am=jetzt))
+        return saison
 
     @staticmethod
     def _saison_rang(saison: str, aktuelle: str | None) -> int:

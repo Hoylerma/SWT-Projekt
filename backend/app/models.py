@@ -1,6 +1,9 @@
-"""Domänenmodell: Rezept (Primärentität) hat viele Zutatenzeilen (Kind-Entität)."""
+"""Domänenmodell: Rezept (Primärentität) hat viele Zutatenzeilen (Kind-Entität).
+Dazu kommt die zwischengespeicherte Saison aus dem Kalender-Dienst (FR-12)."""
 
-from sqlalchemy import ForeignKey, String
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, validates
 
 
@@ -65,3 +68,16 @@ class Zutatenzeile(Base):
     @validates("einheit")
     def _pruefe_einheit(self, _key, wert):
         return _nicht_leer(wert, "einheit")
+
+
+class GespeicherteSaison(Base):
+    """FR-12: Ergebnis des letzten erfolgreichen Aufrufs des Kalender-Dienstes.
+
+    Lab 8, KI-generiert mit Claude Opus 5.5 (Anthropic).
+    """
+
+    __tablename__ = "saison_cache"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    saison: Mapped[str] = mapped_column(String(20))
+    abgerufen_am: Mapped[datetime] = mapped_column(DateTime(timezone=True))
