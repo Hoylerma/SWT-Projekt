@@ -43,6 +43,7 @@ pytest                # Unit-, Smoke- und Architektur-Tests
 pytest tests/unit     # nur die Unit-Tests der Entitäten (ohne Datenbank)
 pytest tests/smoke    # nur die Smoke-Tests (health check)
 pytest tests/architecture  # nur der Architektur-Konformitätstest (Lab 7.5)
+pytest tests/contract      # nur der Contract-Test (Lab 8.6)
 behave tests/features # nur die BDD-Akzeptanztests (Lab 5)
 ```
 
@@ -73,7 +74,13 @@ npm run dev      # Entwicklungsserver auf http://localhost:5173
 npm run build    # Produktions-Build prüfen
 ```
 
-Das Frontend ist in Lab 4 nur ein Skelett mit Routing: Startseite (`/`), Rezepte (`/rezepte`) und eine Seite für unbekannte Adressen. Es ruft noch keine API auf.
+Seiten: Startseite (`/`), Rezepte (`/rezepte`) und eine Seite für unbekannte Adressen.
+
+**Angebundener Endpunkt (Lab 8.5):** Die Seite `/rezepte` ruft `GET /api/v1/rezepte` auf und zeigt die Rezepte als Liste, der Code liegt in `frontend/src/pages/Rezepte.jsx`. Ist das Backend nicht erreichbar oder antwortet es mit 4xx/5xx, erscheint eine Fehlermeldung. Der Entwicklungsserver leitet `/api` an `http://localhost:8000` weiter (`frontend/vite.config.js`), das Backend muss also parallel laufen.
+
+## Contract-Test (Lab 8.6)
+
+Werkzeug: **pytest** mit parametrisierten Tests. `backend/tests/contract/test_kalender_contract.py` prüft für `MockKalenderDienst` und den Test-Stub denselben Vertrag der Schnittstelle `KalenderDienst`: Datum im Format `JJJJ-MM-TT`, bei Ausfall `KalenderDienstFehler`. Der Test läuft mit `pytest` automatisch mit.
 
 ## Projektstruktur
 
