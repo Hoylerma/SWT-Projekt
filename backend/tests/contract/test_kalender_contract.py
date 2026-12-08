@@ -61,3 +61,6 @@ def test_liefert_datum_im_format_jjjj_mm_tt(erzeuge_dienst):
 def test_ausfall_wird_als_kalenderdienstfehler_gemeldet(erzeuge_dienst):
     with pytest.raises(KalenderDienstFehler):
         erzeuge_dienst().aktuelles_datum()
+
+## KI Nutzung: Anthropic Claude Sonnet 5.5 
+## Umwandlung der Testidee in Code
