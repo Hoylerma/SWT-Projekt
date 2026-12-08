@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Protocol
 
 
@@ -27,3 +27,16 @@ def saison_aus_datum(datum: date) -> str:
         10: "Herbst",
         11: "Herbst",
     }[datum.month]
+
+class MockKalenderDienst:
+    """Liefert ein festes Datum (Standard: heute) oder simuliert einen Ausfall (FR-13, NFR-02)."""
+
+    def __init__(self, datum: str | None = None, ausfall: bool = False):
+        self._datum = datum
+        self._ausfall = ausfall 
+
+
+    def aktuelles_datum(self) -> str:
+        if self._ausfall:
+            raise KalenderDienstFehler("Kalender-Dienst ist nicht erreichbar (simuliert)")
+        return self._datum or datetime.now(UTC).date().isoformat()
