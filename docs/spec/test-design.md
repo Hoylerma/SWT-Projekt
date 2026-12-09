@@ -4,9 +4,9 @@
 
 | Parameter | Class ID | Class Type | Partition Description | Representative Test Value |
 |---|---|---|---|---|
-| Zutatenname | EC-1 | valid | lenght from 1 - 100 characters | "tomato" |
+| Zutatenname | EC-1 | valid | lenght from 1 - 60 characters | "tomato" |
 | Zutatenname | EC-2 | invalid | no character or empty | "" |
-| Zutatenname | EC-3 | invalid | lenght more then 100 characters | 17 * "tomato" |
+| Zutatenname | EC-3 | invalid | lenght more then 60 characters | 11 * "tomato" |
 | Zutatenname | EC-4 | invalid | ingredient may only appear once per recipe | "Tomato", "tomato" |
 
 | Parameter | Class ID | Class Type | Partition Description | Representative Test Value |
@@ -22,9 +22,9 @@
 | Zutateneinheit | EC-10 | invalid | no selection | "" |
 
 
-- EC-1: Die Spezifikation behandelt jeden Namen mit 1 bis 100 Zeichen gleich, deshalb vertritt ein beliebiger mittlerer Wert die Klasse. Die Grenzwerte werden in der Grenzwerttabelle einzeln getestet (1 und 100). (FR-02)
+- EC-1: Die Spezifikation behandelt jeden Namen mit 1 bis 60 Zeichen gleich, deshalb vertritt ein beliebiger mittlerer Wert die Klasse. Die Grenzwerte werden in der Grenzwerttabelle einzeln getestet (1 und 60). (FR-02)
 - EC-2: Ein leeres Pflichtfeld ist der typische Bedienfehler. Die Länge 0 liegt knapp unter der unteren Grenze 1. (FR-14)
-- EC-3: Alle Namen über 100 Zeichen werden gleich abgelehnt, 101 Zeichen ist der Wert knapp oberhalb der oberen Grenze. (FR-02)
+- EC-3: Alle Namen über 60 Zeichen werden gleich abgelehnt, 61 Zeichen ist der Wert knapp oberhalb der oberen Grenze. (FR-02)
 - EC-4: Zutatennamen dürfen nicht mehrmals in einem Rezept vorkommen, zwischen Groß- und Kleinschreibung wird nicht unterschieden. Es reicht ein Zutat in Groß- / Kleinschreibung für das Prinzip zu testen. (FR-02)
 
 - EC-5: Die Spezifikation behandelt jede Anzahl von 1 bis 99999 gleich, deshalb vertritt ein beliebiger mittlerer Wert die Klasse.  Die Grenzwerte werden in der Grenzwerttabelle einzeln getestet (1 und 99999). (FR-02)
