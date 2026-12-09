@@ -93,7 +93,7 @@ class SqlRezeptRepository:
         self._commit()
         return zeile 
 
-    def zutat_von(self, rezept_id: int) -> list[Zutatenzeile]:
+    def zutaten_von(self, rezept_id: int) -> list[Zutatenzeile]:
         abfrage = (
             select(Zutatenzeile)
             .where(Zutatenzeile.rezept_id == rezept_id)

@@ -122,7 +122,7 @@ def rezepte_suchen(service: ServiceDep, zutaten: Annotated[list[str] | None, Que
     Fällt der Kalender-Dienst aus, kommt trotzdem 200 mit einem Hinweis und ohne 
     Saison-Sortierung (FR-13). Ohne Zutat kommt 422 (FR-14).
     """
-    return _suchergebnis_out(service.rezept_suchen(zutaten or []))
+    return _suchergebnis_out(service.rezepte_suchen(zutaten or []))
 
 
 @router.get("/rezepte/{rezept_id}", response_model=RezeptOut)
