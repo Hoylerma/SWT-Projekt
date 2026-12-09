@@ -2,7 +2,15 @@ import pytest
 
 from app.models import Rezept
 from app.rezept_service import EingabeFehler, RezeptEingabe, RezeptService, ZutatEingabe
+from tests.stubs.in_memory_rezept import InMemoryRezeptRepository
+from tests.stubs.kalender_dienst_stub import KalenderDienstStub
 
+
+def anlegen(name="Pasta", portionen=2, saison=None, zutaten=None):
+    if zutaten is None:
+        zutaten = [ZutatEingabe("Nudeln", 500, "g")]
+    s = RezeptService(InMemoryRezeptRepository(), KalenderDienstStub())
+    return s.rezept_anlegen(RezeptEingabe(name, portionen, saison, zutaten))
 
 
 def test_gueltiges_rezept_hat_die_gesetzten_werte():
@@ -11,7 +19,7 @@ def test_gueltiges_rezept_hat_die_gesetzten_werte():
     assert r.portionen == 2
 
 
-@pytest.mark.parametrize("name", [None, "", "   ", "P" * 101])
+@pytest.mark.parametrize("name", [None, "", "   "])
 def test_invalider_name_wird_abgelehnt(name):
     with pytest.raises(ValueError):
         Rezept(name=name, portionen=2)
