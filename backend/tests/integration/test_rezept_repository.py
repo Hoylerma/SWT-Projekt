@@ -146,13 +146,13 @@ def test_zutaten_von_liefert_nur_zutaten_dieses_rezepts_in_reihenfolge(repositor
     repository.speichern(neues_rezept("Suppe", "Winter", ("Kartoffeln", 500, "g")))
     repository.zutat_hinzufuegen(salat.id, Zutatenzeile(name="Gurke", menge=1, einheit="Stück"))
 
-    zutaten = repository.zutat_von(salat.id)
+    zutaten = repository.zutaten_von(salat.id)
 
     assert [z.name for z in zutaten] == ["Tomaten", "Gurke"]
 
 
 def test_zutaten_von_unbekanntem_rezept_liefert_leere_liste(repository):
-    assert repository.zutat_von(999) == []
+    assert repository.zutaten_von(999) == []
 
 
 # ---- Ändern ----
