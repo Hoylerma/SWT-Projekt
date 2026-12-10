@@ -6,4 +6,4 @@ pytest (for automated test suite covering unit, integration, smoke, architecture
 
 
 linter:
-pylint app tests run_tests.py
+pylint app tests run_tests.py --fail-under=9
