@@ -1,3 +1,5 @@
+![CI](https://github.com/Hoylerma/SWT-Projekt/actions/workflows/ci.yml/badge.svg)
+
 # WG Cook
 
 WG Cook ist eine Web-App für Wohngemeinschaften: Rezepte mit Zutaten verwalten und saisonal passende Rezepte vorschlagen. Die aktuelle Saison kommt von einem externen Kalender-Dienst.
