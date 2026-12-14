@@ -13,6 +13,7 @@ jobs:
     name: Backend (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
+      #KI Nutzung: Claude Code Sonnet 5.5 -> Matrix eingebaut
       # ein Fehlschlag bricht die andere Version nicht ab, so sieht man, welche betroffen ist
       fail-fast: false
       matrix:

@@ -60,3 +60,5 @@ Lokal laufen dieselben Befehle (siehe [local-verification.md](local-verification
 
 Erfolgreicher Workflow-Lauf: 
 
+![Erfolgreicher CI-Lauf mit Python 3.12 und 3.13](9.2_erfolgreicher_lauf.png)
+
