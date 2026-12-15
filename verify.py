@@ -15,6 +15,7 @@ die Tests nutzen SQLite im Arbeitsspeicher (APP_ENV=test, gesetzt in tests/conft
 KI-Nutzung: erstellt mit Claude Opus 5.5 (Anthropic).
 """
 
+import os
 import shutil
 import subprocess
 import sys
@@ -29,10 +30,17 @@ FRONTEND = PROJEKT / "frontend"
 def npm_finden() -> str:
     # Unter Windows heißt npm eigentlich npm.cmd, shutil.which findet beide Varianten
     pfad = shutil.which("npm")
-    if pfad is None:
-        print("FEHLER: npm wurde nicht gefunden. Bitte Node.js 22 installieren.")
-        sys.exit(1)
-    return pfad
+    for name in ("npm", "npm.cmd"):
+        pfad = shutil.which(name)
+        if pfad is not None:
+            return pfad
+    programme = os.environ.get("ProgramFiles", r"C:\Program Files")
+    kandidat = Path(programme) / "nodejs" / "npm.cmd"
+    if kandidat.is_file():
+        return str(kandidat)
+    print("FEHLER: npm wurde nicht gefunden. Bitte Node.js 22 installieren.")
+    print("PATH =", os.environ.get("PATH"))
+    sys.exit(1)
 
 
 def schritte_festlegen() -> list[tuple[str, list[str], Path]]:
