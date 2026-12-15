@@ -66,6 +66,8 @@ def schritte_festlegen() -> list[tuple[str, list[str], Path]]:
 
 def main() -> int:
     schritte = schritte_festlegen()
+    umgebung = os.environ.copy()
+    umgebung["PATH"] = str(Path(npm_finden()).parent) + os.pathsep + umgebung.get("PATH", "")
     dauer_gesamt = time.monotonic()
     ergebnisse = []
 
@@ -73,7 +75,7 @@ def main() -> int:
         print(f"\n=== [{nummer}/{len(schritte)}] {name} ===", flush=True)
         start = time.monotonic()
         # check=False: der Rückgabecode wird direkt darunter selbst geprüft
-        ergebnis = subprocess.run(befehl, cwd=ordner, check=False)
+        ergebnis = subprocess.run(befehl, cwd=ordner, check=False, env=umgebung)
         dauer = time.monotonic() - start
         ergebnisse.append((name, dauer))
 
