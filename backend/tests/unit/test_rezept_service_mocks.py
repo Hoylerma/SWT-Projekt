@@ -24,6 +24,9 @@ from app.rezept_service import (
     ZutatEingabe,
 )
 
+def test_kaputt():
+    assert False
+
 JETZT = datetime(2026, 12, 7, 10, 0, tzinfo=UTC)
 WINTER_DATUM = "2026-12-07"
 
