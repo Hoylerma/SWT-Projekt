@@ -1,0 +1,37 @@
+# Git-Hooks für das ganze Team (Lab 8+9, Task 2)
+# Einmalig installieren: pre-commit install
+# KI-Nutzung: erstellt mit Claude Sonnet 5.5 (Anthropic)
+
+
+# ein einziger Installationsbefehl für beide Hooks
+default_install_hook_types: [pre-commit, pre-push]
+
+repos:
+  # pre-commit: nur schnelle Prüfungen (Sekunden)
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: detect-private-key
+      - id: check-yaml
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        name: ruff (Syntaxfehler, undefinierte und ungenutzte Namen)
+        args: ["--select", "E9,F"]
+        files: ^backend/
+
+  # pre-push: der komplette Verify-Befehl aus Task 1
+  - repo: local
+    hooks:
+      - id: verify
+        name: verify.py (Tests, Pylint, Frontend-Build)
+        entry: python verify.py
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
