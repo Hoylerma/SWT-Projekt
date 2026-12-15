@@ -28,6 +28,41 @@ Das Backend läuft mit **Python 3.12** als Mindestversion und zusätzlich mit **
 
 In Lab 6.3 hatten wir Pylint noch nicht als harte Prüfung vorgesehen, weil es damals viele Falsch-Positive wegen behave gab. Diese sind inzwischen gezielt mit Begründung abgeschaltet, und die Note liegt wieder bei 10,00. Deshalb läuft Pylint jetzt mit `--fail-under=9`, wie in Lab 6.3 als nächster Schritt geplant. Neue Meldungen sieht man im Log, ohne dass eine einzelne Stilwarnung sofort den Build bricht. Fällt die Note unter 9, wird der Lauf rot.
 
+
+## Parität mit lokal, Hooks und Nachweise
+
+### Parität zwischen lokal und CI
+
+| Schritt in `verify.py` (lokal) | Schritt in `ci.yml` |
+|---|---|
+| 1. Backend-Tests: `python run_tests.py` | Job `backend`, Step „Tests (pytest und behave)“ |
+| 2. Linter: `python -m pylint app tests run_tests.py --fail-under=9` | Job `backend`, Step „Linter (Pylint …)“ |
+| 3. und 4. Frontend: `npm ci`, `npm run build` | Job `frontend`, Steps „Abhängigkeiten installieren“ und „Produktions-Build“ |
+
+Die Befehle sind dieselben. Lokal läuft alles nacheinander in einem Skript, in der CI sind Backend und Frontend zwei parallele Jobs, und das Backend läuft zusätzlich mit zwei Python-Versionen (Matrix).
+
+**Wenn ein Check lokal grün, in der CI aber rot ist:**
+1. Das Log des roten Steps in GitHub Actions lesen.
+2. Die Python-Version prüfen (die CI testet 3.12 und 3.13) und gegebenenfalls in einer neuen virtuellen Umgebung mit dieser Version nachstellen.
+3. Auf einem frischen Klon testen (`git clone`, `pip install -r backend/requirements-dev.txt`, `python verify.py`), um vergessene Dateien oder nur lokal installierte Pakete zu finden.
+
+**Wenn ein Check in der CI grün, lokal aber rot ist:** zuerst `pip install -r backend/requirements-dev.txt` und `npm ci` ausführen, weil lokale Pakete oft veraltet sind.
+
+### Hooks und CI
+
+Die Hooks (siehe [local-verification.md](local-verification.md), Abschnitt „Git-Hooks“) fangen Fehler früh ab: Konfliktmarker, Schlüssel und Syntaxfehler schon beim Commit, kaputte Tests oder ein fehlschlagender Build vor dem Push. Das spart Zeit, weil man nicht auf die CI warten muss.
+
+CI ist trotzdem nötig, weil sich Hooks mit `--no-verify` überspringen lassen, bei neuen Teammitgliedern fehlen können und nur auf dem eigenen Rechner laufen. Die Pipeline läuft auf einer sauberen Maschine und prüft zusätzlich eine zweite Python-Version.
+
+### Nachweis: die CI schlägt an
+
+Auf dem Branch `Lab-9` wurde ein Test absichtlich kaputt gemacht (`assert False`) und gepusht. Der pre-push-Hook war zu diesem Zeitpunkt noch nicht installiert, der Push entspricht also einem Push mit `--no-verify`. Die CI hat den Fehler auf beiden Python-Versionen gefunden (`1 failed, 97 passed`).
+
+- Roter Lauf: https://github.com/Hoylerma/SWT-Projekt/actions/runs/49539170926
+- Grüner Lauf nach dem Zurücknehmen (`git revert`): https://github.com/Hoylerma/SWT-Projekt/actions/runs/49551399667
+
+![Roter CI-Lauf](roter-lauf.png)
+
 ## Erweiterungen aus Übung 9.2
 
 ### Was wir hinzugefügt haben

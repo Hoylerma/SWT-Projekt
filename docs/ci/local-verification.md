@@ -74,3 +74,113 @@ Keine bekannt. Die Tests sind deterministisch (gemockter Kalender-Dienst, feste 
 ## KI-Nutzung
 
 `verify.py` und dieses Dokument wurden mit Claude Opus 5.5 (Anthropic) erstellt und vom Team geprüft.
+
+
+## Git-Hooks
+
+## Werkzeug
+
+Wir nutzen pre-commit (pre-commit.com). Die Konfiguration liegt versioniert im Repository (.pre-commit-config.yaml), alle Teammitglieder haben also dieselben Hooks. pre-commit passt zu unserem Python-Backend, weil es per pip installiert wird (steht in backend/requirements-dev.txt) und keine zusätzliche Software wie Node.js oder ein eigenes Programm braucht. Die Hooks von pre-commit laufen auch unter Windows.
+
+## Installation für neue Teammitglieder
+
+Mit aktivierter virtueller Umgebung, einmalig im Projekt-Hauptordner:
+
+bash
+pip install -r backend/requirements-dev.txt
+pre-commit install
+
+Der zweite Befehl installiert beide Hooks (pre-commit und pre-push), weil default_install_hook_types in der Konfiguration gesetzt ist.
+
+## Welche Prüfung läuft wo
+Hook	Prüfung	Dauer	Warum hier
+pre-commit	check-merge-conflict (keine Konfliktmarker)	< 1 s	Konfliktmarker sollen nie im Verlauf landen
+pre-commit	check-added-large-files (max. 500 kB)	< 1 s	große Dateien bleiben sonst für immer in der Git-Historie
+pre-commit	detect-private-key	< 1 s	private Schlüssel gehören nie ins Repository
+pre-commit	check-yaml (nur geänderte YAML-Dateien)	< 1 s	kaputte Workflow-Dateien fallen vor dem Push auf
+pre-commit	ruff mit Regeln E9,F (Syntaxfehler, undefinierte und ungenutzte Namen), nur geänderte Dateien in backend/	< 1 s	schnell genug für jeden Commit, findet echte Fehler
+pre-push	python verify.py (alle Backend-Tests, Pylint, Frontend-Build)	ca. 25 s	zu langsam für jeden Commit; vor dem Push soll aber alles grün sein
+
+Pylint (ca. 20 s) läuft bewusst nicht beim Commit. Ein langsamer Commit-Hook würde dazu führen, dass Teammitglieder --no-verify nutzen.
+
+Wir haben nur die Regeln E9,F von ruff gewählt, weil die vollständigen Standardregeln (Import-Sortierung) bei bestehendem Code Meldungen liefern würden. Das Team hat sich in Übung 9.2 gegen ruff format --check entschieden, daher wird auch hier nichts umformatiert.
+
+## Nachweis 1: Commit mit Linter-Verstoß wird abgelehnt
+
+Datei backend/app/hook_test.py mit dem Inhalt import os (ungenutzter Import):
+
+(.venv) PS ...\SWT-Projekt> git commit -m "test lint"
+check for merge conflicts....................................................Passed
+check for added large files..................................................Passed
+detect private key...........................................................Passed
+check yaml...............................................(no files to check)Skipped
+ruff (Syntaxfehler, undefinierte und ungenutzte Namen).......................Failed
+- hook id: ruff-check
+- exit code: 1
+
+F401 [*] `os` imported but unused
+ --> backend\app\hook_test.py:1:8
+  |
+1 | import os
+  |        ^^
+help: Remove unused import: `os`
+  |
+  - import os
+  |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+
+## Nachweis 2: Push mit kaputtem Test wird abgelehnt
+
+Ein Test mit assert False wurde committet, dann git push:
+(.venv) PS ...\SWT-Projekt> git push
+check for merge conflicts....................................................Passed
+check for added large files..................................................Passed
+detect private key...........................................................Passed
+check yaml...............................................(no files to check)Skipped
+ruff (Syntaxfehler, undefinierte und ungenutzte Namen)...(no files to check)Skipped
+verify.py (Tests, Pylint, Frontend-Build)....................................Failed
+- hook id: verify
+- exit code: 1
+
+=== [1/4] Backend-Tests (pytest und behave) ===
+
+>>> python.EXE -m pytest
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: ...\SWT-Projekt\backend
+configfile: pytest.ini
+collected 98 items
+
+tests\unit\test_rezept_service_mocks.py F...............                 [ 41%]
+...
+
+================================== FAILURES ===================================
+_________________________________ test_kaputt _________________________________
+
+    def test_kaputt():
+>       assert False
+E       assert False
+
+tests\unit\test_rezept_service_mocks.py:28: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_rezept_service_mocks.py::test_kaputt - assert False
+=================== 1 failed, 97 passed, 1 warning in 3.16s ===================
+
+VERIFY FEHLGESCHLAGEN bei Schritt 1: Backend-Tests (pytest und behave) (9.0 s)
+Tipp: Sind die Abhängigkeiten installiert? pip install -r backend/requirements-dev.txt
+
+error: failed to push some refs to 'https://github.com/Hoylerma/SWT-Projekt.git'
+
+## Aufräumen
+
+Beide Änderungen wurden zurückgenommen (git revert oder git reset), danach waren Commit und Push wieder erfolgreich.
+
+## Hinweis
+
+Hooks lassen sich mit git commit --no-verify bzw. git push --no-verify überspringen. Deshalb gibt es zusätzlich die CI-Pipeline (siehe pipeline.md).
+
+## KI-Nutzung
+Die Konfiguration .pre-commit-config.yaml und dieser Abschnitt wurden mit Claude Sonnet 5.5 (Anthropic) erstellt und vom Team geprüft.
