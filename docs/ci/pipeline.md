@@ -26,7 +26,7 @@ Das Backend läuft mit **Python 3.12** als Mindestversion und zusätzlich mit **
 
 ### Pylint als Gate
 
-In Lab 6.3 hatten wir Pylint noch nicht als harte Prüfung vorgesehen, weil es damals viele Falsch-Positive wegen behave gab. Diese sind inzwischen gezielt mit Begründung abgeschaltet, und die Note liegt wieder bei 10,00. Deshalb läuft Pylint jetzt mit `--fail-under=9`, wie in Lab 6.3 als nächster Schritt geplant. Neue Meldungen sieht man im Log, ohne dass eine einzelne Stilwarnung sofort den Build bricht. Fällt die Note unter 9, wird der Lauf rot.
+In Lab 6.3 hatten wir Pylint noch nicht als harte Prüfung vorgesehen, weil es damals viele Falsch-Positive wegen behave gab. Diese sind inzwischen gezielt mit Begründung abgeschaltet, und die Note liegt bei über 9. Deshalb läuft Pylint jetzt mit `--fail-under=9`, wie in Lab 6.3 als nächster Schritt geplant. Neue Meldungen sieht man im Log, ohne dass eine einzelne Stilwarnung sofort den Build bricht. Fällt die Note unter 9, wird der Lauf rot.
 
 
 ## Parität mit lokal, Hooks und Nachweise
@@ -63,7 +63,7 @@ Auf dem Branch `Lab-9` wurde ein Test absichtlich kaputt gemacht (`assert False`
 
 ![Roter CI-Lauf](roter-lauf.png)
 
-## Erweiterungen aus Übung 9.2
+## Enhancement
 
 ### Was wir hinzugefügt haben
 
@@ -83,7 +83,7 @@ In [setup.md](../setup.md) steht als Voraussetzung „Python 3.12 oder neuer“.
 
 ### Lokal und CI
 
-Lokal laufen dieselben Befehle (siehe [local-verification.md](local-verification.md)), aber nur mit der installierten Python-Version. Ein Lauf kann deshalb in der CI für eine Version rot sein, obwohl er lokal grün ist. Dann die betroffene Version lokal installieren und in einer eigenen virtuellen Umgebung prüfen.
+Lokal laufen dieselben Befehle (siehe [local-verification.md](local-verification.md)), aber nur mit der installierten Python-Version. Ein Lauf kann deshalb in der CI für eine Version rot sein, obwohl er lokal grün ist. Dann die betroffene Version lokal installieren und in einer eigenen virtuellen Umgebung prüfen. In einen Hook gehört die Matrix nicht: Sie bräuchte mehrere Python-Installationen und würde jeden Push verlangsamen. Sie bleibt deshalb nur in der CI.
 
 ### Warum nicht eine andere Erweiterung
 
